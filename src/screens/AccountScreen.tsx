@@ -27,8 +27,8 @@ export default function AccountScreen({ navigation }: any) {
     <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
       <View style={styles.head}>
         <View style={styles.avatar}><Text style={styles.avatarText}>Б</Text></View>
-        <Text style={styles.name}>Бекзат</Text>
-        <Text style={styles.email}>bekzat@email.com</Text>
+        <Text style={styles.name}></Text>
+        <Text style={styles.email}></Text>
         <View style={styles.stat}>
           <Ionicons name="heart" size={14} color={colors.accent} />
           <Text style={styles.statText}>Таңдаулы: {ids.length}</Text>
