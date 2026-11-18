@@ -1,2 +1,2 @@
-export const formatPrice = (value: number) =>
-  `${Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`;
+export const formatPrice = (n: number) =>
+  `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`;

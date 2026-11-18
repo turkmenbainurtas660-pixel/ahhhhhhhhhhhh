@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/colors';
+import { colors, font, hard } from '../constants/colors';
 import { products } from '../data/products';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../utils/format';
@@ -22,37 +22,37 @@ export default function ProductDetailScreen({ route, navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={28} color={colors.dark} />
+      <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
+        <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
         </TouchableOpacity>
         <Text style={styles.emoji}>{product.emoji}</Text>
-        <View style={{ width: 28 }} />
       </View>
 
-      <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-        <Text style={styles.name}>{product.name}</Text>
-        <Text style={styles.unit}>{product.unit}</Text>
-
-        <View style={styles.qtyRow}>
-          <View style={styles.qtyBox}>
-            <TouchableOpacity onPress={() => setQty((q) => Math.max(1, q - 1))}>
-              <Ionicons name="remove" size={26} color={colors.grey} />
-            </TouchableOpacity>
-            <Text style={styles.qty}>{qty}</Text>
-            <TouchableOpacity onPress={() => setQty((q) => q + 1)}>
-              <Ionicons name="add" size={26} color={colors.primary} />
-            </TouchableOpacity>
+      <ScrollView style={styles.sheet} contentContainerStyle={{ padding: 24 }} showsVerticalScrollIndicator={false}>
+        <View style={styles.titleRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name}>{product.name}</Text>
+            <Text style={styles.unit}>{product.unit}</Text>
           </View>
           <Text style={styles.price}>{formatPrice(product.price * qty)}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Өнім сипаттамасы</Text>
+        <Text style={styles.sectionTitle}>Сипаттамасы</Text>
         <Text style={styles.desc}>{product.description}</Text>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 15 }]}>
-        <TouchableOpacity style={styles.btn} onPress={handleAdd}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
+        <View style={styles.qtyBox}>
+          <TouchableOpacity onPress={() => setQty((q) => Math.max(1, q - 1))} hitSlop={8}>
+            <Ionicons name="remove" size={22} color={colors.ink} />
+          </TouchableOpacity>
+          <Text style={styles.qty}>{qty}</Text>
+          <TouchableOpacity onPress={() => setQty((q) => q + 1)} hitSlop={8}>
+            <Ionicons name="add" size={22} color={colors.ink} />
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity style={styles.btn} onPress={handleAdd} activeOpacity={0.9}>
           <Text style={styles.btnText}>Себетке қосу</Text>
         </TouchableOpacity>
       </View>
@@ -61,19 +61,20 @@ export default function ProductDetailScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.white },
-  header: { backgroundColor: colors.light, paddingHorizontal: 20, paddingBottom: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomLeftRadius: 25, borderBottomRightRadius: 25 },
-  emoji: { fontSize: 120 },
-  body: { padding: 25 },
-  name: { fontSize: 24, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  unit: { color: colors.grey, marginTop: 4, fontFamily: 'Montserrat_400Regular' },
-  qtyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 25 },
-  qtyBox: { flexDirection: 'row', alignItems: 'center' },
-  qty: { fontSize: 18, marginHorizontal: 20, borderWidth: 1, borderColor: '#E2E2E2', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 16, fontFamily: 'Montserrat_600SemiBold' },
-  price: { fontSize: 24, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  sectionTitle: { fontSize: 16, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  desc: { color: colors.grey, marginTop: 8, lineHeight: 22, fontFamily: 'Montserrat_400Regular' },
-  footer: { paddingHorizontal: 25, paddingTop: 10 },
-  btn: { backgroundColor: colors.primary, paddingVertical: 20, borderRadius: 19, alignItems: 'center' },
-  btnText: { color: colors.white, fontSize: 18, fontFamily: 'Montserrat_600SemiBold' },
+  container: { flex: 1, backgroundColor: colors.butter },
+  hero: { alignItems: 'center', paddingBottom: 30 },
+  back: { position: 'absolute', left: 20, top: 56, width: 42, height: 42, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  emoji: { fontSize: 140, marginTop: 20 },
+  sheet: { flex: 1, backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1.5, borderBottomWidth: 0, borderColor: colors.ink },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  name: { fontSize: 28, letterSpacing: -0.8, color: colors.ink, fontFamily: font.bold },
+  unit: { color: colors.muted, marginTop: 4, fontFamily: font.reg },
+  price: { fontSize: 24, color: colors.accent, fontFamily: font.bold },
+  sectionTitle: { fontSize: 16, marginTop: 26, color: colors.ink, fontFamily: font.bold },
+  desc: { color: colors.muted, marginTop: 8, lineHeight: 23, fontFamily: font.reg },
+  footer: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 14, backgroundColor: colors.bg, borderTopWidth: 1.5, borderTopColor: colors.ink },
+  qtyBox: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: colors.ink, borderRadius: 12, paddingHorizontal: 14, height: 56, backgroundColor: colors.surface },
+  qty: { marginHorizontal: 16, fontSize: 18, color: colors.ink, fontFamily: font.bold },
+  btn: { flex: 1, marginLeft: 12, height: 56, backgroundColor: colors.accent, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.ink, ...hard },
+  btnText: { color: colors.onAccent, fontSize: 18, fontFamily: font.bold },
 });

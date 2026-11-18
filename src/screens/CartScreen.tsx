@@ -72,11 +72,11 @@ export default function CartScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 20 },
-  title: { fontSize: 22, textAlign: 'center', marginBottom: 15, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
+  container: { flex: 1, backgroundColor: '#F7F9F5', paddingHorizontal: 20 },
+  title: { fontSize: 25, textAlign: 'left', marginBottom: 20, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { fontSize: 18, color: colors.grey, marginTop: 10, fontFamily: 'Montserrat_600SemiBold' },
-  item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 18, borderBottomWidth: 1, borderColor: '#E2E2E2' },
+  item: { flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 12, backgroundColor: colors.white, borderRadius: 18, shadowColor: '#203020', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
   itemEmoji: { fontSize: 48, marginRight: 15 },
   name: { fontSize: 15, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
   unit: { color: colors.grey, fontSize: 13, fontFamily: 'Montserrat_400Regular' },
@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
   totalLabel: { fontSize: 18, color: colors.grey, fontFamily: 'Montserrat_400Regular' },
   totalValue: { fontSize: 20, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  btn: { backgroundColor: colors.primary, paddingVertical: 20, borderRadius: 19, alignItems: 'center' },
+  btn: { backgroundColor: '#287A3D', paddingVertical: 19, borderRadius: 16, alignItems: 'center' },
   btnText: { color: colors.white, fontSize: 18, fontFamily: 'Montserrat_600SemiBold' },
 });

@@ -1,11 +1,11 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
-import { Product } from '../data/products';
+import { createContext, useContext, useMemo, useState, ReactNode } from 'react';
+import type { Product } from '../data/products';
 
-type CartItem = { product: Product; qty: number };
+export type CartItem = { product: Product; qty: number };
 
-type CartContextType = {
+type CartValue = {
   items: CartItem[];
-  addToCart: (product: Product, qty?: number) => void;
+  addToCart: (p: Product, qty?: number) => void;
   changeQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
@@ -13,48 +13,42 @@ type CartContextType = {
   count: number;
 };
 
-const CartContext = createContext<CartContextType | null>(null);
+const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
 
-  const addToCart = (product: Product, qty = 1) => {
+  const addToCart = (p: Product, qty = 1) =>
     setItems((prev) => {
-      const found = prev.find((i) => i.product.id === product.id);
-      if (found) {
-        return prev.map((i) =>
-          i.product.id === product.id ? { ...i, qty: i.qty + qty } : i
-        );
-      }
-      return [...prev, { product, qty }];
+      const found = prev.find((i) => i.product.id === p.id);
+      if (found) return prev.map((i) => (i.product.id === p.id ? { ...i, qty: i.qty + qty } : i));
+      return [...prev, { product: p, qty }];
     });
-  };
 
-  const changeQty = (id: string, delta: number) => {
+  const changeQty = (id: string, delta: number) =>
     setItems((prev) =>
       prev
         .map((i) => (i.product.id === id ? { ...i, qty: i.qty + delta } : i))
         .filter((i) => i.qty > 0)
     );
-  };
 
-  const removeItem = (id: string) =>
-    setItems((prev) => prev.filter((i) => i.product.id !== id));
-
+  const removeItem = (id: string) => setItems((prev) => prev.filter((i) => i.product.id !== id));
   const clearCart = () => setItems([]);
 
-  const total = items.reduce((sum, i) => sum + i.product.price * i.qty, 0);
-  const count = items.reduce((sum, i) => sum + i.qty, 0);
-
-  return (
-    <CartContext.Provider value={{ items, addToCart, changeQty, removeItem, clearCart, total, count }}>
-      {children}
-    </CartContext.Provider>
+  const value = useMemo<CartValue>(
+    () => ({
+      items, addToCart, changeQty, removeItem, clearCart,
+      total: items.reduce((s, i) => s + i.product.price * i.qty, 0),
+      count: items.reduce((s, i) => s + i.qty, 0),
+    }),
+    [items]
   );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart() {
   const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be used inside CartProvider');
+  if (!ctx) throw new Error('useCart CartProvider ішінде қолданылуы керек');
   return ctx;
 }

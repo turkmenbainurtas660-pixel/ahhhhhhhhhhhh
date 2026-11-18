@@ -1,47 +1,52 @@
 import { View, Text, TextInput, FlatList, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/colors';
+import { colors, font } from '../constants/colors';
 import { products } from '../data/products';
 import ProductCard from '../components/ProductCard';
 
 export default function HomeScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
 
-  return (
-    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
-      <View style={styles.location}>
-        <Ionicons name="location-sharp" size={20} color={colors.dark} />
-        <Text style={styles.locationText}>Алматы, Қазақстан</Text>
+  const header = (
+    <View>
+      <View style={styles.top}>
+        <View>
+          <Text style={styles.hello}>Сәлем, Бекзат</Text>
+          <View style={styles.loc}>
+            <Ionicons name="location" size={14} color={colors.accent} />
+            <Text style={styles.locText}>Алматы, Қазақстан</Text>
+          </View>
+        </View>
+        <View style={styles.badge}><Text style={{ fontSize: 22 }}>🍎</Text></View>
       </View>
 
       <View style={styles.search}>
-        <Ionicons name="search" size={20} color={colors.dark} />
-        <TextInput placeholder="Дүкеннен іздеу" style={styles.searchInput} />
+        <Ionicons name="search" size={20} color={colors.ink} />
+        <TextInput placeholder="Дүкеннен іздеу" placeholderTextColor={colors.muted} style={styles.searchInput} />
       </View>
 
       <View style={styles.banner}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.bannerSmall}>Жаңа тапсырысқа</Text>
-          <Text style={styles.bannerBig}>-20% жеңілдік</Text>
-          <Text style={styles.bannerSmall}>Көкөніс пен жемістерге</Text>
+          <Text style={styles.bannerBig}>-20%</Text>
+          <Text style={styles.bannerSmall}>Алғашқы тапсырысқа, көкөніс пен жемістерге</Text>
         </View>
-        <Text style={styles.bannerEmoji}>🥬</Text>
+        <Text style={{ fontSize: 70 }}>🥬</Text>
       </View>
 
-      <Text style={styles.section}>Айрықша ұсыныс</Text>
+      <Text style={styles.section}>Бүгінгі таңдау</Text>
+    </View>
+  );
 
+  return (
+    <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
       <FlatList
         data={products}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={{ justifyContent: 'space-between' }}
+        keyExtractor={(i) => i.id}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={header}
         renderItem={({ item }) => (
-          <ProductCard
-            item={item}
-            onPress={() => navigation.navigate('ProductDetail', { id: item.id })}
-          />
+          <ProductCard item={item} onPress={() => navigation.navigate('ProductDetail', { id: item.id })} />
         )}
       />
     </View>
@@ -49,14 +54,16 @@ export default function HomeScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 20 },
-  location: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
-  locationText: { fontSize: 18, marginLeft: 5, fontFamily: 'Montserrat_600SemiBold', color: colors.dark },
-  search: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.light, borderRadius: 15, paddingHorizontal: 15, height: 50 },
-  searchInput: { flex: 1, marginLeft: 10, fontFamily: 'Montserrat_400Regular' },
-  banner: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E6F4EA', borderRadius: 18, padding: 20, marginTop: 20 },
-  bannerSmall: { color: colors.grey, fontSize: 13, fontFamily: 'Montserrat_400Regular' },
-  bannerBig: { fontSize: 22, color: colors.primary, marginVertical: 4, fontFamily: 'Montserrat_600SemiBold' },
-  bannerEmoji: { fontSize: 64 },
-  section: { fontSize: 22, marginVertical: 20, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
+  container: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
+  hello: { fontSize: 26, letterSpacing: -0.8, color: colors.ink, fontFamily: font.bold },
+  loc: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  locText: { marginLeft: 4, color: colors.muted, fontFamily: font.reg, fontSize: 13 },
+  badge: { width: 46, height: 46, borderRadius: 12, backgroundColor: colors.butter, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  search: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 14, height: 52, borderWidth: 1.5, borderColor: colors.ink },
+  searchInput: { flex: 1, marginLeft: 10, color: colors.ink, fontFamily: font.reg },
+  banner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.ink, borderRadius: 16, padding: 20, marginTop: 18 },
+  bannerBig: { fontSize: 44, letterSpacing: -2, color: colors.butter, fontFamily: font.bold },
+  bannerSmall: { color: colors.sky, fontSize: 13, lineHeight: 19, fontFamily: font.reg },
+  section: { fontSize: 20, marginTop: 26, marginBottom: 14, color: colors.ink, fontFamily: font.bold },
 });
