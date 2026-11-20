@@ -1,93 +1,101 @@
-import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/colors';
-import { useCart } from '../context/CartContext';
-import { formatPrice } from '../utils/format';
+import { useCart } from '../context/CartContext'; // hook атауын өзіңдікіне сай өзгертіңіз
+import { useAuth } from '../context/AuthContext';
+import { addOrder } from '../utils/orders';
+
+const NAVY = '#1B1F5E';
 
 export default function CartScreen({ navigation }: any) {
-  const insets = useSafeAreaInsets();
-  const { items, changeQty, removeItem, clearCart, total } = useCart();
+  // Барлық hook тек осы функцияның ішінде тұруы керек
+  const { user } = useAuth();
+  const cart: any = useCart();
 
-  const handleOrder = () => {
-    const sum = total;
+  const items: any[] = cart.items ?? cart.cart ?? cart.cartItems ?? [];
+  const clearCart: () => void = cart.clearCart ?? cart.clear ?? (() => {});
+  const removeFromCart: (id: any) => void =
+    cart.removeFromCart ?? cart.removeItem ?? cart.remove ?? (() => {});
+
+  const getQty = (p: any) => Number(p.quantity ?? p.qty ?? 1);
+  const getName = (p: any) => String(p.name ?? p.title ?? 'Тауар');
+  const getPrice = (p: any) => Number(p.price ?? 0);
+
+  const totalPrice = items.reduce((sum, p) => sum + getPrice(p) * getQty(p), 0);
+
+  const placeOrder = async () => {
+    if (items.length === 0) {
+      Alert.alert('Себет бос', 'Алдымен тауар қосыңыз');
+      return;
+    }
+    if (!user) return;
+
+    await addOrder(user.email, {
+      total: totalPrice,
+      items: items.map((p) => ({ name: getName(p), qty: getQty(p), price: getPrice(p) })),
+    });
+
     clearCart();
-    navigation.navigate('OrderAccepted', { total: sum });
+    navigation.navigate('OrderAccepted', { total: totalPrice });
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
-      <Text style={styles.title}>Менің себетім</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>Себет</Text>
 
-      {items.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={{ fontSize: 64 }}>🛒</Text>
-          <Text style={styles.emptyText}>Себет бос</Text>
-        </View>
-      ) : (
-        <>
-          <FlatList
-            data={items}
-            keyExtractor={(i) => i.product.id}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <View style={styles.item}>
-                <Text style={styles.itemEmoji}>{item.product.emoji}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.name}>{item.product.name}</Text>
-                  <Text style={styles.unit}>{item.product.unit}</Text>
-                  <View style={styles.qtyRow}>
-                    <TouchableOpacity onPress={() => changeQty(item.product.id, -1)}>
-                      <Ionicons name="remove-circle-outline" size={28} color={colors.grey} />
-                    </TouchableOpacity>
-                    <Text style={styles.qty}>{item.qty}</Text>
-                    <TouchableOpacity onPress={() => changeQty(item.product.id, 1)}>
-                      <Ionicons name="add-circle-outline" size={28} color={colors.primary} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View style={styles.right}>
-                  <TouchableOpacity onPress={() => removeItem(item.product.id)}>
-                    <Ionicons name="close" size={22} color={colors.grey} />
-                  </TouchableOpacity>
-                  <Text style={styles.price}>{formatPrice(item.product.price * item.qty)}</Text>
-                </View>
-              </View>
-            )}
-          />
-
-          <View style={styles.footer}>
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Барлығы</Text>
-              <Text style={styles.totalValue}>{formatPrice(total)}</Text>
+      <FlatList
+        data={items}
+        keyExtractor={(p, i) => String(p.id ?? i)}
+        contentContainerStyle={{ gap: 12, paddingBottom: 20 }}
+        ListEmptyComponent={<Text style={styles.empty}>Себет бос</Text>}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{getName(item)}</Text>
+              <Text style={styles.sub}>
+                {getPrice(item)} ₸ × {getQty(item)}
+              </Text>
             </View>
-            <TouchableOpacity style={styles.btn} onPress={handleOrder}>
-              <Text style={styles.btnText}>Тапсырыс беру</Text>
+            <Text style={styles.price}>{getPrice(item) * getQty(item)} ₸</Text>
+            <TouchableOpacity onPress={() => removeFromCart(item.id)}>
+              <Ionicons name="trash-outline" size={22} color="#E5334B" />
             </TouchableOpacity>
           </View>
-        </>
-      )}
+        )}
+      />
+
+      <View style={styles.footer}>
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Сомасы</Text>
+          <Text style={styles.totalValue}>{totalPrice} ₸</Text>
+        </View>
+        <TouchableOpacity
+          style={[styles.btn, items.length === 0 && { opacity: 0.5 }]}
+          onPress={placeOrder}
+          disabled={items.length === 0}
+        >
+          <Text style={styles.btnText}>Тапсырыс беру</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F9F5', paddingHorizontal: 20 },
-  title: { fontSize: 25, textAlign: 'left', marginBottom: 20, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { fontSize: 18, color: colors.grey, marginTop: 10, fontFamily: 'Montserrat_600SemiBold' },
-  item: { flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 12, backgroundColor: colors.white, borderRadius: 18, shadowColor: '#203020', shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
-  itemEmoji: { fontSize: 48, marginRight: 15 },
-  name: { fontSize: 15, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  unit: { color: colors.grey, fontSize: 13, fontFamily: 'Montserrat_400Regular' },
-  qtyRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
-  qty: { marginHorizontal: 12, fontSize: 16, fontFamily: 'Montserrat_600SemiBold' },
-  right: { alignItems: 'flex-end', justifyContent: 'space-between', height: 70 },
-  price: { fontSize: 15, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  footer: { paddingVertical: 15 },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
-  totalLabel: { fontSize: 18, color: colors.grey, fontFamily: 'Montserrat_400Regular' },
-  totalValue: { fontSize: 20, color: colors.dark, fontFamily: 'Montserrat_600SemiBold' },
-  btn: { backgroundColor: '#287A3D', paddingVertical: 19, borderRadius: 16, alignItems: 'center' },
-  btnText: { color: colors.white, fontSize: 18, fontFamily: 'Montserrat_600SemiBold' },
+  container: { flex: 1, backgroundColor: '#EEF1FB', padding: 20, paddingTop: 50 },
+  title: { fontSize: 28, fontWeight: '800', color: NAVY, marginBottom: 16 },
+  empty: { textAlign: 'center', color: '#6B7280', marginTop: 60, fontSize: 16 },
+  card: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff',
+    borderRadius: 16, borderWidth: 2, borderColor: NAVY, padding: 16,
+  },
+  name: { fontSize: 16, fontWeight: '800', color: NAVY },
+  sub: { color: '#6B7280', marginTop: 4 },
+  price: { fontSize: 16, fontWeight: '800', color: NAVY },
+  footer: { paddingTop: 12 },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  totalLabel: { fontSize: 18, color: NAVY },
+  totalValue: { fontSize: 28, fontWeight: '800', color: NAVY },
+  btn: { backgroundColor: NAVY, borderRadius: 18, paddingVertical: 20, alignItems: 'center' },
+  btnText: { color: '#FFE082', fontSize: 18, fontWeight: '700' },
 });

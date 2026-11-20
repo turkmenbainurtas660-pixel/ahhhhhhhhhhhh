@@ -1,30 +1,39 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, font, hard } from '../constants/colors';
-import { formatPrice } from '../utils/format';
 
-export default function OrderAcceptedScreen({ route, navigation }: any) {
-  const insets = useSafeAreaInsets();
-  const total: number = route.params?.total ?? 0;
+const NAVY = '#1B1F5E';
+const YELLOW = '#FFE082';
 
-  const goShop = () => navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
+// TabNavigator.tsx ішіндегі "Дүкен" табының аты (Tab.Screen name="...")
+const HOME_TAB = 'Home';
+
+export default function OrderAcceptedScreen({ navigation, route }: any) {
+  const total = route?.params?.total ?? 890;
+
+  const goToShop = () => {
+    navigation.navigate('MainTabs', { screen: HOME_TAB });
+  };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
-      <View style={styles.center}>
-        <View style={styles.circle}>
-          <Ionicons name="checkmark" size={64} color={colors.ink} />
-        </View>
-        <Text style={styles.title}>Тапсырыс қабылданды</Text>
-        <Text style={styles.sub}>Курьер шамамен бір сағатта жеткізеді.</Text>
-        <View style={styles.sumBox}>
-          <Text style={styles.sumLabel}>Сомасы</Text>
-          <Text style={styles.sum}>{formatPrice(total)}</Text>
-        </View>
+    <View style={styles.container}>
+      <View style={styles.circle}>
+        <Ionicons name="checkmark" size={110} color={NAVY} />
       </View>
 
-      <TouchableOpacity style={styles.btn} onPress={goShop} activeOpacity={0.9}>
+      <Text style={styles.title}>Тапсырыс{'\n'}қабылданды</Text>
+      <Text style={styles.subtitle}>Курьер шамамен бір сағатта жеткізеді.</Text>
+
+      <View style={styles.divider} />
+
+      <View style={styles.totalRow}>
+        <Text style={styles.totalLabel}>Сомасы</Text>
+        <Text style={styles.totalValue}>{total} ₸</Text>
+      </View>
+
+      <View style={{ flex: 1 }} />
+
+      <TouchableOpacity style={styles.btn} onPress={goToShop}>
         <Text style={styles.btnText}>Дүкенге оралу</Text>
       </TouchableOpacity>
     </View>
@@ -32,14 +41,17 @@ export default function OrderAcceptedScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.butter, paddingHorizontal: 24 },
-  center: { flex: 1, justifyContent: 'center' },
-  circle: { width: 120, height: 120, borderRadius: 60, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', ...hard },
-  title: { fontSize: 36, lineHeight: 42, letterSpacing: -1.2, marginTop: 32, color: colors.ink, fontFamily: font.bold },
-  sub: { color: colors.ink, marginTop: 12, lineHeight: 22, fontFamily: font.reg },
-  sumBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 28, paddingTop: 16, borderTopWidth: 1.5, borderTopColor: colors.ink },
-  sumLabel: { color: colors.ink, fontFamily: font.reg },
-  sum: { fontSize: 24, color: colors.ink, fontFamily: font.bold },
-  btn: { backgroundColor: colors.ink, paddingVertical: 18, borderRadius: 12, alignItems: 'center' },
-  btnText: { color: colors.butter, fontSize: 18, fontFamily: font.bold },
+  container: { flex: 1, backgroundColor: YELLOW, paddingHorizontal: 24, paddingTop: 120, paddingBottom: 40 },
+  circle: {
+    width: 150, height: 150, borderRadius: 75, backgroundColor: '#fff',
+    borderWidth: 2, borderColor: NAVY, alignItems: 'center', justifyContent: 'center', marginBottom: 40,
+  },
+  title: { fontSize: 42, color: NAVY, lineHeight: 50 },
+  subtitle: { fontSize: 16, color: NAVY, marginTop: 14 },
+  divider: { height: 2, backgroundColor: NAVY, marginTop: 36, marginBottom: 24 },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  totalLabel: { fontSize: 18, color: NAVY },
+  totalValue: { fontSize: 32, color: NAVY },
+  btn: { backgroundColor: NAVY, borderRadius: 18, paddingVertical: 22, alignItems: 'center' },
+  btnText: { color: YELLOW, fontSize: 20 },
 });

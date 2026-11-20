@@ -1,52 +1,57 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, font } from '../constants/colors';
-import { useCart } from '../context/CartContext';
-import { useFavourites } from '../context/FavouritesContext';
+import { useAuth } from '../context/AuthContext';
+import { useFavourites } from '../context/FavouritesContext'; // hook атауын өзіңдікіне сай өзгертіңіз
 
-const menu: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
-  { icon: 'receipt-outline', label: 'Тапсырыстар' },
-  { icon: 'location-outline', label: 'Жеткізу мекенжайы' },
-  { icon: 'card-outline', label: 'Төлем тәсілі' },
-  { icon: 'notifications-outline', label: 'Хабарландырулар' },
-  { icon: 'help-circle-outline', label: 'Көмек' },
+const NAVY = '#1B1F5E';
+
+const MENU = [
+  { icon: 'receipt-outline', label: 'Тапсырыстар', route: 'Orders' },
+  { icon: 'location-outline', label: 'Жеткізу мекенжайы', route: 'Address' },
+  { icon: 'card-outline', label: 'Төлем тәсілі', route: 'Payment' },
+  { icon: 'notifications-outline', label: 'Хабарландырулар', route: 'Notifications' },
+  { icon: 'help-circle-outline', label: 'Көмек', route: 'Help' },
 ];
 
 export default function AccountScreen({ navigation }: any) {
-  const insets = useSafeAreaInsets();
-  const { clearCart } = useCart();
-  const { ids } = useFavourites();
-
-  const logout = () => {
-    clearCart();
-    navigation.getParent()?.reset({ index: 0, routes: [{ name: 'SignIn' }] });
-  };
+  const { user, signOut } = useAuth();
+  const { favourites } = useFavourites();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
-      <View style={styles.head}>
-        <View style={styles.avatar}><Text style={styles.avatarText}>Б</Text></View>
-        <Text style={styles.name}></Text>
-        <Text style={styles.email}></Text>
-        <View style={styles.stat}>
-          <Ionicons name="heart" size={14} color={colors.accent} />
-          <Text style={styles.statText}>Таңдаулы: {ids.length}</Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.userRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{user?.name?.[0]?.toUpperCase() ?? '?'}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name} numberOfLines={1}>{user?.name}</Text>
+            <Text style={styles.email} numberOfLines={1}>{user?.email}</Text>
+            <View style={styles.badge}>
+              <Ionicons name="heart" size={14} color="#E5334B" />
+              <Text style={styles.badgeText}>Таңдаулы: {favourites?.length ?? 0}</Text>
+            </View>
+          </View>
         </View>
       </View>
 
-      <View style={styles.list}>
-        {menu.map((m, i) => (
-          <TouchableOpacity key={m.label} style={[styles.item, i < menu.length - 1 && styles.divider]}>
-            <Ionicons name={m.icon} size={22} color={colors.ink} />
-            <Text style={styles.itemText}>{m.label}</Text>
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      <View style={styles.menu}>
+        {MENU.map((item, i) => (
+          <TouchableOpacity
+            key={item.route}
+            style={[styles.menuItem, i < MENU.length - 1 && styles.menuBorder]}
+            onPress={() => navigation.navigate(item.route)}
+          >
+            <Ionicons name={item.icon as any} size={26} color={NAVY} />
+            <Text style={styles.menuLabel}>{item.label}</Text>
+            <Ionicons name="chevron-forward" size={22} color="#6B7280" />
           </TouchableOpacity>
         ))}
       </View>
 
-      <TouchableOpacity style={styles.logout} onPress={logout}>
-        <Ionicons name="log-out-outline" size={22} color={colors.accent} />
+      <TouchableOpacity style={styles.logout} onPress={signOut}>
+        <Ionicons name="log-out-outline" size={26} color="#E5334B" />
         <Text style={styles.logoutText}>Шығу</Text>
       </TouchableOpacity>
     </View>
@@ -54,18 +59,28 @@ export default function AccountScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
-  head: { backgroundColor: colors.butter, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 16, padding: 22, marginTop: 6 },
-  avatar: { width: 64, height: 64, borderRadius: 14, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  avatarText: { color: colors.butter, fontSize: 28, fontFamily: font.bold },
-  name: { fontSize: 28, letterSpacing: -0.8, color: colors.ink, fontFamily: font.bold },
-  email: { color: colors.ink, marginTop: 2, fontFamily: font.reg },
-  stat: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 14, backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  statText: { marginLeft: 6, color: colors.ink, fontSize: 12, fontFamily: font.bold },
-  list: { marginTop: 20, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 14 },
-  item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingHorizontal: 16 },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  itemText: { flex: 1, marginLeft: 14, fontSize: 15, color: colors.ink, fontFamily: font.bold },
-  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, marginTop: 18 },
-  logoutText: { marginLeft: 8, fontSize: 16, color: colors.accent, fontFamily: font.bold },
+  container: { flex: 1, backgroundColor: '#EEF1FB', padding: 20, paddingTop: 50 },
+  header: {
+    backgroundColor: '#FFE082', borderRadius: 24, borderWidth: 2, borderColor: NAVY,
+    padding: 20, marginBottom: 20, minHeight: 110, justifyContent: 'center',
+  },
+  userRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: {
+    width: 60, height: 60, borderRadius: 30, backgroundColor: '#fff',
+    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: NAVY,
+  },
+  avatarText: { fontSize: 26, fontWeight: '800', color: NAVY },
+  name: { fontSize: 18, fontWeight: '800', color: NAVY },
+  email: { fontSize: 14, color: NAVY, marginTop: 2 },
+  badge: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff',
+    alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, marginTop: 8,
+  },
+  badgeText: { fontSize: 13, fontWeight: '700', color: NAVY },
+  menu: { backgroundColor: '#fff', borderRadius: 20, borderWidth: 2, borderColor: NAVY },
+  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 20, paddingHorizontal: 18 },
+  menuBorder: { borderBottomWidth: 1, borderBottomColor: '#DDE2F0' },
+  menuLabel: { flex: 1, fontSize: 18, fontWeight: '700', color: NAVY },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 36 },
+  logoutText: { fontSize: 20, fontWeight: '800', color: '#E5334B' },
 });

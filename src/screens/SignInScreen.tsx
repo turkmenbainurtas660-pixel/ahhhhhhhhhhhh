@@ -1,42 +1,59 @@
-import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors, font, hard } from '../constants/colors';
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { useAuth } from '../context/AuthContext';
 
 export default function SignInScreen({ navigation }: any) {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async () => {
+    setBusy(true);
+    const error = await signIn(email, password);
+    setBusy(false);
+    if (error) {
+      Alert.alert('Қате', error);
+    }
+    // Сәтті болса, навигатор өзі басты экранға ауысады.
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Қайта{'\n'}қош келдіңіз</Text>
-      <Text style={styles.sub}>Аккаунтыңызға кіру үшін деректерді енгізіңіз</Text>
-
-      <Text style={styles.label}>Электрондық пошта</Text>
-      <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.muted} />
-
-      <Text style={styles.label}>Құпиясөз</Text>
-      <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry />
-
-      <TouchableOpacity style={styles.btn} onPress={() => navigation.replace('Main')} activeOpacity={0.9}>
-        <Text style={styles.btnText}>Кіру</Text>
+      <Text style={styles.title}>Кіру</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        autoCapitalize="none"
+        keyboardType="email-address"
+        value={email}
+        onChangeText={setEmail}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Құпия сөз"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+      <TouchableOpacity style={styles.btn} onPress={onSubmit} disabled={busy}>
+        <Text style={styles.btnText}>{busy ? '...' : 'Кіру'}</Text>
       </TouchableOpacity>
-
       <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-        <Text style={styles.link}>
-          Аккаунтыңыз жоқ па? <Text style={{ color: colors.accent }}>Тіркелу</Text>
-        </Text>
+        <Text style={styles.link}>Аккаунт жоқ па? Тіркелу</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg, padding: 26, justifyContent: 'center' },
-  title: { fontSize: 38, lineHeight: 44, letterSpacing: -1.2, color: colors.ink, fontFamily: font.bold },
-  sub: { color: colors.muted, marginTop: 10, marginBottom: 24, fontFamily: font.reg },
-  label: { color: colors.ink, marginTop: 18, fontSize: 13, fontFamily: font.bold },
-  input: { borderBottomWidth: 2, borderBottomColor: colors.ink, paddingVertical: 10, fontSize: 17, color: colors.ink, fontFamily: font.reg },
-  btn: { backgroundColor: colors.accent, paddingVertical: 18, borderRadius: 12, alignItems: 'center', marginTop: 40, borderWidth: 1.5, borderColor: colors.ink, ...hard },
-  btnText: { color: colors.onAccent, fontSize: 18, fontFamily: font.bold },
-  link: { marginTop: 28, color: colors.ink, fontFamily: font.bold },
+  container: { flex: 1, backgroundColor: '#EEF1FB', padding: 24, justifyContent: 'center' },
+  title: { fontSize: 28, fontWeight: '800', color: '#1B1F5E', marginBottom: 24 },
+  input: {
+    backgroundColor: '#fff', borderRadius: 12, borderWidth: 1.5, borderColor: '#1B1F5E',
+    paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, marginBottom: 14,
+  },
+  btn: { backgroundColor: '#E5334B', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 6 },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  link: { color: '#1B1F5E', textAlign: 'center', marginTop: 18, fontWeight: '600' },
 });

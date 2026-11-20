@@ -12,7 +12,7 @@ export default function HomeScreen({ navigation }: any) {
     <View>
       <View style={styles.top}>
         <View>
-          <Text style={styles.hello}>Сәлем, Бекзат</Text>
+          <Text style={styles.hello}>Сәлем, Қолданушы</Text>
           <View style={styles.loc}>
             <Ionicons name="location" size={14} color={colors.accent} />
             <Text style={styles.locText}>Алматы, Қазақстан</Text>
