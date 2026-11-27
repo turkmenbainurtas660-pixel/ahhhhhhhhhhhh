@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useCart } from '../context/CartContext'; // hook атауын өзіңдікіне сай өзгертіңіз
+import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { addOrder } from '../utils/orders';
 
@@ -10,18 +10,7 @@ const NAVY = '#1B1F5E';
 export default function CartScreen({ navigation }: any) {
   // Барлық hook тек осы функцияның ішінде тұруы керек
   const { user } = useAuth();
-  const cart: any = useCart();
-
-  const items: any[] = cart.items ?? cart.cart ?? cart.cartItems ?? [];
-  const clearCart: () => void = cart.clearCart ?? cart.clear ?? (() => {});
-  const removeFromCart: (id: any) => void =
-    cart.removeFromCart ?? cart.removeItem ?? cart.remove ?? (() => {});
-
-  const getQty = (p: any) => Number(p.quantity ?? p.qty ?? 1);
-  const getName = (p: any) => String(p.name ?? p.title ?? 'Тауар');
-  const getPrice = (p: any) => Number(p.price ?? 0);
-
-  const totalPrice = items.reduce((sum, p) => sum + getPrice(p) * getQty(p), 0);
+  const { items, total: totalPrice, clearCart, removeItem } = useCart();
 
   const placeOrder = async () => {
     if (items.length === 0) {
@@ -32,7 +21,7 @@ export default function CartScreen({ navigation }: any) {
 
     await addOrder(user.email, {
       total: totalPrice,
-      items: items.map((p) => ({ name: getName(p), qty: getQty(p), price: getPrice(p) })),
+      items: items.map((i) => ({ name: i.product.name, qty: i.qty, price: i.product.price })),
     });
 
     clearCart();
@@ -45,19 +34,19 @@ export default function CartScreen({ navigation }: any) {
 
       <FlatList
         data={items}
-        keyExtractor={(p, i) => String(p.id ?? i)}
+        keyExtractor={(i) => i.product.id}
         contentContainerStyle={{ gap: 12, paddingBottom: 20 }}
         ListEmptyComponent={<Text style={styles.empty}>Себет бос</Text>}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{getName(item)}</Text>
+              <Text style={styles.name}>{item.product.name}</Text>
               <Text style={styles.sub}>
-                {getPrice(item)} ₸ × {getQty(item)}
+                {item.product.price} ₸ × {item.qty}
               </Text>
             </View>
-            <Text style={styles.price}>{getPrice(item) * getQty(item)} ₸</Text>
-            <TouchableOpacity onPress={() => removeFromCart(item.id)}>
+            <Text style={styles.price}>{item.product.price * item.qty} ₸</Text>
+            <TouchableOpacity onPress={() => removeItem(item.product.id)}>
               <Ionicons name="trash-outline" size={22} color="#E5334B" />
             </TouchableOpacity>
           </View>
